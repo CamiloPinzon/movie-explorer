@@ -14,44 +14,54 @@ export default function Home() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const queryRef = useRef("");
   const abortRef = useRef<AbortController | null>(null);
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleSearch = useCallback(async (query: string) => {
-    if (!query.trim()) {
-      dispatch({
-        type: "FETCH_ERROR",
-        payload: "Please enter a search term",
-      });
-      return;
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
     }
 
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
+    debounceRef.current = setTimeout(async () => {
+      if (!query.trim()) {
+        dispatch({
+          type: "FETCH_ERROR",
+          payload: "Please enter a search term",
+        });
+        return;
+      }
 
-    queryRef.current = query;
+      abortRef.current?.abort();
 
-    dispatch({ type: "RESET" });
-    dispatch({ type: "FETCH_START" });
+      const controller = new AbortController();
+      abortRef.current = controller;
 
-    try {
-      const { results, total } = await searchMovies(
-        query,
-        1,
-        controller.signal,
-      );
+      queryRef.current = query;
 
-      dispatch({
-        type: "FETCH_SUCCESS",
-        payload: results,
-        hasMore: results.length < total,
-      });
-    } catch (error) {
-      dispatch({
-        type: "FETCH_ERROR",
-        payload:
-          error instanceof Error ? error.message : "Unexpected error occurred",
-      });
-    }
+      dispatch({ type: "RESET" });
+      dispatch({ type: "FETCH_START" });
+
+      try {
+        const { results, total } = await searchMovies(
+          query,
+          1,
+          controller.signal,
+        );
+
+        dispatch({
+          type: "FETCH_SUCCESS",
+          payload: results,
+          hasMore: results.length < total,
+        });
+      } catch (error) {
+        dispatch({
+          type: "FETCH_ERROR",
+          payload:
+            error instanceof Error
+              ? error.message
+              : "Unexpected error occurred",
+        });
+      }
+    }, 500);
   }, []);
 
   const loadMore = async () => {
