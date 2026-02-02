@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 import MovieCard from "../MovieCard/MovieCard";
 import { Movie } from "../../types/movie";
 
@@ -5,7 +7,7 @@ type MovieListProps = {
   movies: Movie[];
 };
 
-export default function MovieList({ movies }: MovieListProps) {
+const MovieList = memo(function MovieList({ movies }: MovieListProps) {
   if (!movies.length) {
     return <p>No movies found</p>;
   }
@@ -17,4 +19,6 @@ export default function MovieList({ movies }: MovieListProps) {
       ))}
     </section>
   );
-}
+});
+
+export default MovieList;

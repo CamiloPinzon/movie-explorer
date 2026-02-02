@@ -5,19 +5,23 @@ type State = {
   loading: boolean;
   error: string | null;
   page: number;
+  hasMore: boolean;
 };
 
 type Action =
   | { type: "FETCH_START" }
-  | { type: "FETCH_SUCCESS"; payload: Movie[] }
+  | { type: "FETCH_SUCCESS"; payload: Movie[]; hasMore: boolean }
   | { type: "FETCH_ERROR"; payload: string }
-  | { type: "LOAD_MORE" };
+  | { type: "RESET" }
+  | { type: "NEXT_PAGE" }
+  | { type: "CLEAR_ERROR" };
 
 const initialState: State = {
   movies: [],
   loading: false,
   error: null,
   page: 1,
+  hasMore: false,
 };
 
 function reducer(state: State, action: Action): State {
@@ -35,8 +39,12 @@ function reducer(state: State, action: Action): State {
       };
     case "FETCH_ERROR":
       return { ...state, loading: false, error: action.payload };
-    case "LOAD_MORE":
+    case "CLEAR_ERROR":
+      return { ...state, error: null };
+    case "NEXT_PAGE":
       return { ...state, page: state.page + 1 };
+    case "RESET":
+      return initialState;
   }
 }
 
